@@ -1,0 +1,9 @@
+=== THE BLUEPRINT FORENSIC AUDIT ===
+Timestamp: 2026-07-09 00:08:18
+Target File: 20260708_223034.jpg
+Status: Vulnerable
+---------------------------------
+[+] Make: samsung
+[+] Model: Galaxy A56 5G
+[+] Software: A566BXXSBCZF5
+[+] DateTime: 2026:07:08 22:30:35

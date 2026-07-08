@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>THE BLUEPRINT - DEFENCE AI</title>
+    <style>
+        :root { --bg: #0d0d0d; --panel: #1a1a1a; --neon: #00ff00; --glow: rgba(0,255,0,0.3); }
+        .theme-red { --neon: #ff0055; --glow: rgba(255,0,85,0.3); }
+        .theme-blue { --neon: #00d2ff; --glow: rgba(0,210,255,0.3); }
+        body { font-family: 'Courier New', monospace; background-color: var(--bg); color: var(--neon); text-align: center; padding: 50px; cursor: none; }
+        .container { max-width: 650px; margin: 0 auto; background: var(--panel); padding: 30px; border: 2px solid var(--neon); border-radius: 10px; box-shadow: 0 0 20px var(--glow); position: relative; }
+        .terminal-box { background: #050505; border: 1px solid var(--neon); padding: 20px; text-align: left; height: 200px; overflow-y: auto; margin: 20px 0; border-radius: 5px; }
+        button, .back-btn { background: var(--neon); color: #000; padding: 12px 25px; border: none; font-weight: bold; border-radius: 5px; text-decoration: none; display: inline-block; cursor: none; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(26,26,26,0.9); border: 2px solid var(--neon); color: var(--neon); width: 55px; height: 55px; border-radius: 50%; font-size: 24px; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 0 15px var(--glow); z-index: 10; cursor: none; }
+        .arrow-left { left: 30px; } .arrow-right { right: 30px; }
+        #customCursor { width: 12px; height: 12px; background: var(--neon); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); }
+    </style>
+</head>
+<body>
+    <div id="customCursor"></div>
+    <a href="/ssl-auditor" class="nav-arrow arrow-left">◀</a>
+    <a href="/meta-shield" class="nav-arrow arrow-right">▶</a>
+    <div class="container">
+        <h1>AG8030 - ADVANCED DEFENCE AI</h1>
+        <p>[+] Predictive Neural Network Firewalls & Simulation Sandbox</p>
+        <div class="terminal-box" id="aiLogs">
+            <p style="color: #fff;">[system] Neural core initialized...</p>
+            <p>[system] Adaptive heuristic scanner online.</p>
+        </div>
+        <button onclick="runSimulation()">RUN ATTACK SIMULATION</button><br><br>
+        <a href="/" class="back-btn">BACK TO DASHBOARD</a>
+    </div>
+    <script>
+        document.addEventListener('mousemove', (e) => { const c = document.getElementById('customCursor'); c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; });
+        const savedTheme = localStorage.getItem('sel-theme');
+        if(savedTheme === 'red') document.body.className = 'theme-red';
+        if(savedTheme === 'blue') document.body.className = 'theme-blue';
+
+        function runSimulation() {
+            const logs = document.getElementById('aiLogs');
+            logs.innerHTML += "<p style='color:#ff0055;'>[!] DDOS Vector Simulated. AI deploying rate-limiting rules...</p>";
+            setTimeout(() => { logs.innerHTML += "<p style='color:#00ff00;'>[✓] Threat mitigation successful. IP banned globally.</p>"; logs.scrollTop = logs.scrollHeight; }, 1000);
+        }
+    </script>
+</body>
+</html>

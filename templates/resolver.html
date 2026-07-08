@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" id="rootHtml">
+<head>
+    <meta charset="UTF-8">
+    <title>THE BLUEPRINT - DOMAIN RESOLVER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Orbitron:wght@500;900&family=Share+Tech+Mono&family=Cairo:wght@600;900&family=Ubuntu+Mono:wght@400;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0d0d0d; --panel: #1a1a1a; --neon: #00ff00; --glow: rgba(0,255,0,0.3); --font-family: 'Share Tech Mono', monospace; }
+        .theme-red { --neon: #ff0055; --glow: rgba(255,0,85,0.3); }
+        .theme-blue { --neon: #00d2ff; --glow: rgba(0,210,255,0.3); }
+        
+        .font-share { --font-family: 'Share Tech Mono', monospace; }
+        .font-orbitron { --font-family: 'Orbitron', sans-serif; }
+        .font-fira { --font-family: 'Fira Code', monospace; }
+        .font-cairo { --font-family: 'Cairo', sans-serif; }
+        .font-ubuntu { --font-family: 'Ubuntu Mono', monospace; }
+        .font-retro { --font-family: 'Press Start 2P', cursive; font-size: 11px !important; }
+        .font-terminal { --font-family: 'VT323', monospace; font-size: 19px !important; }
+
+        body { font-family: var(--font-family); background-color: var(--bg); color: var(--neon); text-align: center; padding: 50px; cursor: none; }
+        .container { max-width: 650px; margin: 0 auto; background: var(--panel); padding: 30px; border: 2px solid var(--neon); border-radius: 10px; box-shadow: 0 0 20px var(--glow); position: relative; }
+        input[type="text"] { margin: 20px 0; padding: 12px; background: #262626; border: 1px solid var(--neon); color: var(--neon); border-radius: 5px; width: 80%; cursor: none; font-family: inherit; }
+        button, .back-btn { background: var(--neon); color: #000; padding: 12px 25px; border: none; font-weight: bold; border-radius: 5px; text-decoration: none; display: inline-block; cursor: none; font-family: inherit; }
+        button:hover, .back-btn:hover { background: #fff; box-shadow: 0 0 15px var(--neon); color: #000; }
+        .result { margin-top: 20px; background: #050505; padding: 20px; border-left: 5px solid var(--neon); text-align: left; }
+        .nav-arrow { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(26,26,26,0.9); border: 2px solid var(--neon); color: var(--neon); width: 55px; height: 55px; border-radius: 50%; font-size: 24px; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 0 15px var(--glow); z-index: 10; cursor: none; }
+        .arrow-left { left: 30px; } .arrow-right { right: 30px; }
+        #customCursor { width: 12px; height: 12px; background: var(--neon); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); }
+        .rtl { direction: rtl; text-align: right; } .rtl .result { text-align: right; }
+    </style>
+</head>
+<body>
+    <div id="customCursor"></div>
+    <a href="/ssl-auditor" class="nav-arrow arrow-left">◀</a>
+    <a href="/meta-shield" class="nav-arrow arrow-right">▶</a>
+    <div class="container">
+        <h1 id="title" data-en="AG8030 - DOMAIN IP RESOLVER" data-ar="محلل نطاقات المواقع واكتشاف الـ IP" data-fr="RÉSOLVEUR DE DOMAINE AG8030" data-es="RESOLUTOR DE DOMINIO AG8030">AG8030 - DOMAIN IP RESOLVER</h1>
+        <p id="sub" data-en="[+] Extract direct, live production IP addresses from target host domains." data-ar="[+] استخراج عناوين الـ IP الحية والمباشرة من نطاقات ومواقع الهدف." data-fr="[+] Extraire les adresses IP de production en direct des domaines cibles." data-es="[+] Extraer direcciones IP de producción en vivo de dominios de host de destino.">[+] Extract direct, live production IP addresses from target host domains.</p>
+        <form method="POST">
+            <input type="text" id="inputField" name="target_domain" placeholder="e.g. google.com" required><br>
+            <button type="submit" id="btnText" data-en="RESOLVE HOST INTEL" data-ar="تحليل خوادم الهدف" data-fr="RÉSOUDRE L'HÔTE" data-es="RESOLVER HOST">RESOLVE HOST INTEL</button><br><br>
+            <a href="/" class="back-btn" id="backText" data-en="BACK TO DASHBOARD" data-ar="العودة للوحة التحكم" data-fr="RETOUR" data-es="VOLVER">BACK TO DASHBOARD</a>
+        </form>
+        {% if result %}
+            <div class="result">
+                <h3>[=] RESOLVER INBOUND LOG:</h3>
+                <p><strong>Target:</strong> {{ result.domain }}</p>
+                {% if 'Success' in result.status %}
+                    <p><strong>IP:</strong> <span style="color:#fff; font-weight:bold; letter-spacing:1px;">{{ result.ip }}</span></p>
+                {% else %}
+                    <p style="color:#ff0055;"><strong>Error:</strong> {{ result.error }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        document.addEventListener('mousemove', (e) => { const c = document.getElementById('customCursor'); c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; });
+        
+        // المحرك التلقائي لقراءة إعدادات الـ Dashboard
+        const savedTheme = localStorage.getItem('sel-theme');
+        const savedFont = localStorage.getItem('sel-font');
+        const savedLang = localStorage.getItem('sel-lang') || 'en';
+
+        if(savedTheme === 'red') document.body.classList.add('theme-red');
+        if(savedTheme === 'blue') document.body.classList.add('theme-blue');
+        if(savedFont) document.body.classList.add('font-' + savedFont);
+        
+        const htmlTag = document.getElementById('rootHtml');
+        if (savedLang === 'ar') { htmlTag.className = 'rtl'; }
+        
+        // ترجمة تلقائية فورية بناء على اختيار لوحة التحكم
+        document.getElementById('title').innerText = document.getElementById('title').getAttribute('data-' + savedLang);
+        document.getElementById('sub').innerText = document.getElementById('sub').getAttribute('data-' + savedLang);
+        document.getElementById('btnText').innerText = document.getElementById('btnText').getAttribute('data-' + savedLang);
+        document.getElementById('backText').innerText = document.getElementById('backText').getAttribute('data-' + savedLang);
+        
+        if(savedLang === 'ar') document.getElementById('inputField').placeholder = 'مثال: google.com';
+        if(savedLang === 'fr') document.getElementById('inputField').placeholder = 'ex: google.com';
+        if(savedLang === 'es') document.getElementById('inputField').placeholder = 'ej: google.com';
+    </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" id="rootHtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BLUEPRINT - CYBER OPS DASHBOARD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Orbitron:wght@500;900&family=Share+Tech+Mono&family=Cairo:wght@600;900&family=Noto+Sans+JP:wght@500;900&family=Noto+Sans+SC:wght@500;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg: #060606; --panel: rgba(26, 26, 26, 0.85); --card-bg: rgba(5, 5, 5, 0.9); 
+            --neon: #00ff00; --glow: rgba(0,255,0,0.3); --font-family: 'Share Tech Mono', monospace; 
+            --card-radius: 0px; --btn-radius: 0px; --btn-border: 1px solid var(--neon); --btn-bg: transparent; --btn-color: var(--neon);
+        }
+        /* 🎨 الثيمات */
+        .theme-red { --neon: #ff0055; --glow: rgba(255,0,85,0.3); --btn-color: #ff0055; --btn-border: 1px solid #ff0055; }
+        .theme-blue { --neon: #00d2ff; --glow: rgba(0,210,255,0.3); --btn-color: #00d2ff; --btn-border: 1px solid #00d2ff; }
+        .theme-orange { --neon: #ff8c00; --glow: rgba(255,140,0,0.3); --btn-color: #ff8c00; --btn-border: 1px solid #ff8c00; }
+        .theme-purple { --neon: #bc13fe; --glow: rgba(188,19,254,0.3); --btn-color: #bc13fe; --btn-border: 1px solid #bc13fe; }
+        .theme-ghost { --bg: #f4f4f4; --panel: rgba(255,255,255,0.8); --card-bg: #fff; --neon: #333; --glow: rgba(0,0,0,0.2); --btn-color: #333; --btn-border: 1px solid #333; }
+        .theme-gold { --neon: #ffd700; --glow: rgba(255,215,0,0.3); --btn-color: #ffd700; --btn-border: 1px solid #ffd700; --bg: #101010; }
+
+        /* 🔤 الخطوط */
+        .font-share { --font-family: 'Share Tech Mono', monospace; }
+        .font-orbitron { --font-family: 'Orbitron', sans-serif; }
+        .font-fira { --font-family: 'Fira Code', monospace; }
+        .font-cairo { --font-family: 'Cairo', sans-serif; }
+        .font-japanese { --font-family: 'Noto Sans JP', sans-serif; }
+        .font-chinese { --font-family: 'Noto Sans SC', sans-serif; }
+        .font-retro { --font-family: 'Press Start 2P', cursive; font-size: 11px !important; }
+        .font-terminal { --font-family: 'VT323', monospace; font-size: 19px !important; }
+
+        /* 🔲 الأشكال */
+        .shape-sharp { --card-radius: 0px; --btn-radius: 0px; }
+        .shape-rounded { --card-radius: 12px; --btn-radius: 6px; }
+        .shape-capsule { --card-radius: 20px; --btn-radius: 30px; }
+        .shape-filled { --card-radius: 4px; --btn-radius: 4px; --btn-bg: var(--neon); --btn-color: #000; }
+
+        body { font-family: var(--font-family); background-color: var(--bg); color: var(--neon); text-align: center; padding: 30px; margin: 0; overflow-x: hidden; cursor: none; }
+        #matrixCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; opacity: 0.15; }
+        
+        /* 🖱️ كود الماوس المرن القابل للتغيير */
+        #customCursor { 
+            position: fixed; pointer-events: none; z-index: 9999; 
+            transform: translate(-50%, -50%); transition: width 0.1s, height 0.1s, border-radius 0.1s; 
+        }
+        
+        /* استايلات كاستم الماوس */
+        .cur-dot { width: 12px; height: 12px; background: var(--neon); border-radius: 50%; box-shadow: 0 0 15px var(--neon); border: none; }
+        .cur-target { width: 24px; height: 24px; background: transparent; border: 2px dashed var(--neon); border-radius: 50%; box-shadow: 0 0 10px var(--neon); }
+        .cur-radar { width: 30px; height: 30px; background: rgba(0,255,0,0.1); border: 1px solid var(--neon); border-radius: 50%; animation: pulse 1.2s infinite; }
+        .cur-terminal { width: 14px; height: 14px; background: var(--neon); border-radius: 0px; box-shadow: 0 0 15px var(--neon); border: none; }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.6; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.6; }
+        }
+
+        .control-panel { background: var(--panel); max-width: 1150px; margin: 0 auto 30px auto; padding: 15px; border: 1px solid var(--neon); border-radius: var(--card-radius); display: flex; flex-wrap: wrap; justify-content: space-around; gap: 15px; backdrop-filter: blur(5px); box-shadow: 0 0 15px var(--glow); }
+        .control-panel select { background: #111; color: var(--neon); border: 1px solid var(--neon); padding: 6px 12px; font-family: inherit; cursor: none; border-radius: 4px; }
+        
+        h1 { color: var(--neon); text-shadow: 0 0 15px var(--glow); font-size: 2.5rem; }
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .card { background: var(--card-bg); padding: 25px; border: 2px solid var(--neon); border-radius: var(--card-radius); box-shadow: 0 0 15px var(--glow); text-align: left; transition: transform 0.2s; }
+        .card:hover { transform: scale(1.02); box-shadow: 0 0 25px var(--neon); }
+        .card h3 { margin-top: 0; color: #fff; }
+        .card p { font-size: 13px; color: #b3b3b3; line-height: 1.4; }
+        
+        .launch-btn { display: inline-block; margin-top: 15px; padding: 10px 24px; background: var(--btn-bg); color: var(--btn-color); text-decoration: none; font-weight: bold; border: var(--btn-border); border-radius: var(--btn-radius); cursor: none; transition: all 0.2s ease-in-out; }
+        .launch-btn:hover { background: var(--neon); box-shadow: 0 0 15px var(--neon); color: #000; }
+        .rtl { direction: rtl; text-align: right; } .rtl .card { text-align: right; }
+    </style>
+</head>
+<body>
+    <canvas id="matrixCanvas"></canvas>
+    <div id="customCursor" class="cur-dot"></div>
+
+    <div class="control-panel">
+        <div><b>🎨 Theme:</b> 
+            <select id="themeSelect" onchange="applyCustomizations()">
+                <option value="green">Toxic Green</option><option value="red">Crimson Breach</option><option value="blue">Deep Cyber</option>
+                <option value="orange">Viper Orange</option><option value="purple">Violet Hack</option><option value="ghost">Ghost Ops</option><option value="gold">Royal Breach</option>
+            </select>
+        </div>
+        <div><b>🖱️ Cursor Style:</b> 
+            <select id="cursorSelect" onchange="applyCustomizations()"><option value="dot">Neon Dot</option><option value="target">Target Reticle</option><option value="radar">Radar Pulse</option><option value="terminal">Terminal Block</option></select>
+        </div>
+        <div><b>🔲 Shape:</b> <select id="shapeSelect" onchange="applyCustomizations()"><option value="sharp">Sharp Edge</option><option value="rounded">Rounded Corner</option><option value="capsule">Capsule Style</option><option value="filled">Filled Block</option></select></div>
+        <div><b>🔤 Font:</b> <select id="fontSelect" onchange="applyCustomizations()"><option value="share">Tech Mono</option><option value="orbitron">Orbitron System</option><option value="fira">Fira Code</option><option value="cairo">Cairo (Arabic)</option><option value="japanese">Noto JP (🇯🇵)</option><option value="chinese">Noto SC (🇨🇳)</option><option value="retro">Retro 8-Bit</option><option value="terminal">VT323 Terminal</option></select></div>
+        <div><b>🌐 Lang:</b> <select id="langSelect" onchange="applyCustomizations()"><option value="en">English</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ru">Русский</option><option value="de">Deutsch</option></select></div>
+    </div>
+
+    <h1 id="mainTitle" data-en="THE BLUEPRINT SYSTEM" data-ar="ترسانة الـ BLUEPRINT الأمنية" data-tr="BLUEPRINT SİSTEMİ" data-ja="ブループリント システム" data-zh="蓝图安全系统" data-ru="СИСТЕМА BLUEPRINT" data-de="DAS BLUEPRINT SYSTEM">THE BLUEPRINT SYSTEM</h1>
+    <p id="mainSub" data-en="[+] Multi-threaded Offensive & Defensive Cyber Security Console." data-ar="[+] وحدة تحكم برمجية تفاعلية لفحص وحماية البيانات الرقمية." data-tr="[+] Çok İş parçacıklı Ofansif ve Defansif Siber Güvenlik Konsolu." data-ja="[+] マルチスレッドの攻撃的および防御的サイバーセキュリティコンソール。" data-zh="[+] 多线程攻防网络安全控制台。" data-ru="[+] Многопоточная консоль наступательной и оборонительной кибербезопасности." data-de="[+] Multithreaded Offensive & Defensive Cybersicherheitskonsole.">[+] Multi-threaded Offensive & Defensive Cyber Security Console.</p>
+
+    <div class="grid-container">
+        <div class="card"><h3 class="t-title" data-en="01. Meta Shield" data-ar="01. درع الميتا داتا" data-tr="01. Meta Kalkanı" data-ja="01. メタ シールド" data-zh="01. 元数据防御" data-ru="01. Мета Щит" data-de="01. Meta Schild">01. Meta Shield</h3><p class="t-desc" data-en="Strip tracking metadata from files." data-ar="مسح بيانات التتبع المخفية من الصور." data-tr="Dosyalardan izleme meta verilerini temizleyin." data-ja="ファイルから追跡メタデータを削除します。" data-zh="从文件中 administrative 清除追踪元数据。" data-ru="Удаление отслеживающих метаданных из файлов." data-de="Verfolgungsmetadaten aus Dateien entfernen.">Strip tracking metadata from files.</p><a href="/meta-shield" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="02. Crypto Vault" data-ar="02. خزنة التشفير" data-tr="02. Kripto Kasası" data-ja="02. 暗号ヴォルト" data-zh="02. 加密保险库" data-ru="02. Крипто Хранилище" data-de="02. Krypto Tresor">02. Crypto Vault</h3><p class="t-desc" data-en="Generate ultra-secure hashes." data-ar="توليد الهاشات الفورية المعقدة." data-tr="Gelişmiş şifreleme hashleri oluşturun." data-ja="超安全なハッシュを生成します。" data-zh="生成超安全哈希值。" data-ru="Генерация ультрабезопасных хэшей." data-de="Ultra-sichere Hashes generieren.">Generate ultra-secure hashes.</p><a href="/crypto-vault" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="03. Port Scanner" data-ar="03. فاحص المنافذ" data-tr="03. Port Tarayıcı" data-ja="03. ポートスキャナー" data-zh="03. 端口扫描器" data-ru="03. Сканер Портов" data-de="03. Portscanner">03. Port Scanner</h3><p class="t-desc" data-en="Audit infrastructure endpoints." data-ar="فحص المنافذ والمنافذ المفتوحة للخوادم." data-tr="Altyapı uç noktalarını denetleyin." data-ja="インフラのエンドポイントを監査します。" data-zh="审计基础设施端点。" data-ru="Аудит конечных точек infraestructura." data-de="Infrastruktur Endpunkte prüfen.">Audit infrastructure endpoints.</p><a href="/port-scanner" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="04. Username Scout" data-ar="04. مستطلع الحسابات" data-tr="04. Kullanıcı Keşfi" data-ja="04. ユーザー名スカウト" data-zh="04. 用户名侦察" data-ru="04. Разведка Имен" data-de="04. Benutzernamen Scout">04. Username Scout</h3><p class="t-desc" data-en="Track OSINT footprints." data-ar="استخبارات لتعقب الحسابات الرقمية." data-tr="OSINT dijital ayak izlerini izleyin." data-ja="OSINTの足跡を追跡します。" data-zh="追踪 OSINT 数字足迹。" data-ru="Отслеживание цифровых следов OSINT." data-de="OSINT-Fußabdrücke verfolgen.">Track OSINT footprints.</p><a href="/osint-scout" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="05. Headers Auditor" data-ar="05. فاحص المواقع" data-tr="05. Başlık Denetçisi" data-ja="05. ヘッダー監査" data-zh="05. HTTP头审计" data-ru="05. Аудит Заголовков" data-de="05. Header Auditor">05. Headers Auditor</h3><p class="t-desc" data-en="Intercept HTTP parameters." data-ar="تحليل جدران الحماية للمواقع." data-tr="HTTP güvenlik parametrelerini analiz edin." data-ja="HTTPセキュリティパラメータをインターセプトします。" data-zh="拦截并评估 HTTP 安全参数。" data-ru="Перехват и оценка параметров HTTP." data-de="HTTP-Sicherheitsparameter prüfen.">Intercept HTTP parameters.</p><a href="/web-shield" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="06. Geo IP Tracker" data-ar="06. متتبع العناوين الجغرافي" data-tr="06. Geo IP Takipçisi" data-ja="06. Geo IP トラッカー" data-zh="06. IP地理追踪" data-ru="06. Гео IP Трекер" data-de="06. Geo-IP Tracker">06. Geo IP Tracker</h3><p class="t-desc" data-en="Trace network coordinates." data-ar="تحديد الموقع الجغرافي لأي عنوان IP." data-tr="Ağ koordinatlarını takip edin." data-ja="ネットワーク座標を追跡します。" data-zh="追踪网络地理坐标。" data-ru="Отслеживание сетевых координат." data-de="Netzwerkkoordinaten verfolgen.">Trace network coordinates.</p><a href="/ip-tracker" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="07. MAC Lookup" data-ar="07. محلل معرّفات الماك" data-tr="07. MAC Adresi Sorgulama" data-ja="07. MAC アドレス検索" data-zh="07. MAC地址查询" data-ru="07. Поиск по MAC" data-de="07. MAC-Abfrage">07. MAC Lookup</h3><p class="t-desc" data-en="Identify device vendors." data-ar="التعرف على نوع الشركة من الـ MAC." data-tr="Cihaz üreticilerini tanımlayın." data-ja="デバイスのベンダーを特定します。" data-zh="识别设备供应商。" data-ru="Определение производителя устройства." data-de="Gerätehersteller identifizieren.">Identify device vendors.</p><a href="/mac-lookup" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="08. Dark Web Scout" data-ar="08. رادار التسريبات" data-tr="08. Karanlık Web Tarayıcı" data-ja="08. ダークウェブスカウト" data-zh="08. 暗网暗中侦察" data-ru="08. Сканер Даркнета" data-de="08. Dark Web Scout">08. Dark Web Scout</h3><p class="t-desc" data-en="Scan Onion networks for leaks." data-ar="البحث في قواعد بيانات التسريبات." data-tr="Onion ağlarında sızıntı taraması yapın." data-ja="Onionネットワークの漏洩をスキャン。" data-zh="在暗网中扫描数据泄露。" data-ru="Поиск утечек в сетях Onion." data-de="Onion-Netzwerke nach Leaks scannen.">Scan Onion networks for leaks.</p><a href="/dark-breach" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="09. SSL Certificate Auditor" data-ar="09. مدقق شهادات التشفير" data-tr="09. SSL Sertifika Denetçisi" data-ja="09. SSL 証明書監査" data-zh="09. SSL证书 audits" data-ru="09. Аудит SSL Сертификатов" data-de="09. SSL-Zertifikatsprüfer">09. SSL Certificate Auditor</h3><p class="t-desc" data-en="Audit website encryption." data-ar="فحص سلامة شهادات التشفير للمواقع." data-tr="Web sitesi şifrelemesini denetleyin." data-ja="ウェブサイトの暗号化を監査します。" data-zh="审计网站加密协议。" data-ru="Аудит шифрования веб-сайтов." data-de="Website Verschlüsselung prüfen.">Audit website encryption.</p><a href="/ssl-auditor" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+        <div class="card"><h3 class="t-title" data-en="10. Domain IP Resolver" data-ar="10. محلل نطاقات المواقع" data-tr="10. Alan Adı Çözümleyici" data-ja="10. ドメイン IP 解決" data-zh="10. 域名IP解析器" data-ru="10. Резолвер Доменов" data-de="10. Domain IP Resolver">10. Domain IP Resolver</h3><p class="t-desc" data-en="Resolve host domains into clean active IPs." data-ar="تحويل النقاط والمواقع لعناوين IP صريحة." data-tr="Alan adlarını aktif IP'lere dönüştürün." data-ja="ドメインをアクティブなIPに解決します。" data-zh="将域名解析为活动的IP地址。" data-ru="Преобразование доменов в активные IP." data-de="Host-Domains in aktive IPs auflösen.">Resolve host domains into clean active IPs.</p><a href="/domain-resolver" class="launch-btn t-btn" data-en="LAUNCH" data-ar="إطلق" data-tr="BAŞLAT" data-ja="起動" data-zh="启动" data-ru="ЗАПУСК" data-de="STARTEN">LAUNCH</a></div>
+    </div>
+
+    <script>
+        // مزامنة تحريك الماوس
+        const cursor = document.getElementById('customCursor');
+        document.addEventListener('mousemove', (e) => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; });
+
+        // التفاعل مع الـ Hover
+        document.querySelectorAll('.launch-btn, select').forEach(item => {
+            item.addEventListener('mouseenter', () => { if(!cursor.className.includes('radar')) cursor.style.transform = 'translate(-50%, -50%) scale(1.8)'; });
+            item.addEventListener('mouseleave', () => { if(!cursor.className.includes('radar')) cursor.style.transform = 'translate(-50%, -50%) scale(1)'; });
+        });
+
+        // تشغيل شلال الماتريكس
+        const canvas = document.getElementById('matrixCanvas'); const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const alphabet = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ"; const fontSize = 14; const columns = canvas.width / fontSize;
+        const rainDrops = Array(Math.floor(columns)).fill(1);
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(6, 6, 6, 0.05)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--neon'); ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < rainDrops.length; i++) {
+                ctx.fillText(alphabet.charAt(Math.floor(Math.random() * alphabet.length)), i * fontSize, rainDrops[i] * fontSize);
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) rainDrops[i] = 0; rainDrops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 30);
+
+        function applyCustomizations() {
+            const theme = document.getElementById('themeSelect').value;
+            const cStyle = document.getElementById('cursorSelect').value;
+            const shape = document.getElementById('shapeSelect').value;
+            const font = document.getElementById('fontSelect').value;
+            const lang = document.getElementById('langSelect').value;
+            
+            document.body.className = '';
+            
+            // تطبيق الثيم
+            if (theme !== 'green') document.body.classList.add('theme-' + theme);
+            
+            // تطبيق الماوس
+            cursor.className = '';
+            cursor.classList.add('cur-' + cStyle);
+            if(cStyle === 'radar') { cursor.style.background = `rgba(0,255,0,0.1)`; } else { cursor.style.background = ''; }
+
+            // تطبيق الأشكال والخطوط
+            if (shape === 'rounded') document.body.classList.add('shape-rounded');
+            if (shape === 'capsule') document.body.classList.add('shape-capsule');
+            if (shape === 'filled') document.body.classList.add('shape-filled');
+            if (shape === 'sharp') document.body.classList.add('shape-sharp');
+            document.body.classList.add('font-' + font);
+            
+            const htmlTag = document.getElementById('rootHtml');
+            if (lang === 'ar') { htmlTag.className = 'rtl'; } else { htmlTag.className = ''; }
+            
+            document.getElementById('mainTitle').innerText = document.getElementById('mainTitle').getAttribute('data-' + lang);
+            document.getElementById('mainSub').innerText = document.getElementById('mainSub').getAttribute('data-' + lang);
+            
+            document.querySelectorAll('.t-title').forEach(el => el.innerText = el.getAttribute('data-' + lang));
+            document.querySelectorAll('.t-desc').forEach(el => el.innerText = el.getAttribute('data-' + lang));
+            document.querySelectorAll('.t-btn').forEach(el => el.innerText = el.getAttribute('data-' + lang));
+            
+            localStorage.setItem('sel-theme', theme);
+            localStorage.setItem('sel-cursor', cStyle);
+            localStorage.setItem('sel-shape', shape);
+            localStorage.setItem('sel-font', font);
+            localStorage.setItem('sel-lang', lang);
+        }
+
+        window.onload = function() {
+            if(localStorage.getItem('sel-theme')) document.getElementById('themeSelect').value = localStorage.getItem('sel-theme');
+            if(localStorage.getItem('sel-cursor')) document.getElementById('cursorSelect').value = localStorage.getItem('sel-cursor');
+            if(localStorage.getItem('sel-shape')) document.getElementById('shapeSelect').value = localStorage.getItem('sel-shape');
+            if(localStorage.getItem('sel-font')) document.getElementById('fontSelect').value = localStorage.getItem('sel-font');
+            if(localStorage.getItem('sel-lang')) document.getElementById('langSelect').value = localStorage.getItem('sel-lang');
+            applyCustomizations();
+        }
+    </script>
+</body>
+</html>

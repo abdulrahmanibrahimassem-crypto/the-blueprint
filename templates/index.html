@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BLUEPRINT - META SHIELD</title>
+    <style>
+        :root { --bg: #0d0d0d; --panel: #1a1a1a; --card-bg: #050505; --neon: #00ff00; --glow: rgba(0,255,0,0.3); }
+        .theme-red { --neon: #ff0055; --glow: rgba(255,0,85,0.3); }
+        .theme-blue { --neon: #00d2ff; --glow: rgba(0,210,255,0.3); }
+        body { font-family: 'Courier New', monospace; background-color: var(--bg); color: var(--neon); text-align: center; padding: 50px; }
+        .container { max-width: 650px; margin: 0 auto; background: var(--panel); padding: 30px; border: 2px solid var(--neon); border-radius: 10px; box-shadow: 0 0 20px var(--glow); position: relative; }
+        h1 { color: var(--neon); text-shadow: 0 0 10px var(--glow); }
+        input[type="file"] { margin: 15px 0; color: #fff; }
+        button, .btn { background: var(--neon); color: #000; padding: 12px 25px; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; text-decoration: none; display: inline-block; margin: 10px; }
+        button:hover, .btn:hover { background: #fff; box-shadow: 0 0 15px var(--neon); }
+        .btn-wipe { background: #ff0055; color: #fff; }
+        .btn-back { background: #444; color: #fff; }
+        .btn-report { background: #00d2ff; color: #000; }
+        .result { margin-top: 20px; background: var(--card-bg); padding: 20px; border-left: 5px solid var(--neon); text-align: left; border-radius: 5px; }
+        .bulk-box { border: 1px dashed var(--neon); padding: 15px; margin-top: 20px; border-radius: 5px; background: rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AG8030 - FORENSIC INTEL SHIELD</h1>
+        <p>[+] Audit single telemetry or execute massive automated background sanitization.</p>
+        
+        <form method="POST" enctype="multipart/form-data">
+            <strong>[✦] Deep Forensic Analysis (Image/PDF):</strong><br>
+            <input type="file" name="image_file" required><br>
+            <button type="submit">ANALYZE TELEMETRY</button>
+        </form>
+
+        <div class="bulk-box">
+            <form method="POST" action="/bulk-wipe" enctype="multipart/form-data">
+                <strong>[⚡] AUTOMATED BULK WIPER (Images Only):</strong><br>
+                <p style="font-size:11px; color:#888;">Select multiple images to sanitize and export in one secure .ZIP package</p>
+                <input type="file" name="bulk_files" multiple required><br>
+                <button type="submit" class="btn btn-wipe">STRIP ALL & EXPORT ZIP</button>
+            </form>
+        </div>
+        
+        <br>
+        <a href="/" class="btn btn-back">BACK TO DASHBOARD</a>
+
+        {% if result %}
+            <div class="result">
+                <h3>[=] INTERCEPTION AUDIT REPORT:</h3>
+                <p><strong>[+] Security Status:</strong> 
+                    <span style="color: {% if result.status == 'Vulnerable' %}#ff0055{% else %}#00ff00{% endif %}; font-weight: bold;">{{ result.status }}</span>
+                </p>
+                {% if result.info %}
+                    <h4>[+] Tracked Metadata Blocks Found:</h4>
+                    <ul>
+                    {% for key, val in result.info.items() %}
+                        <li><strong>{{ key }}:</strong> {{ val }}</li>
+                    {% endfor %}
+                    </ul>
+                    <a href="/download-report" class="btn btn-report">[📥] EXPORT FORENSIC REPORT (.TXT)</a>
+                {% else %}
+                    <p>[+] Zero tracking flags or tracking telemetry leaked inside this entity.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        const savedTheme = localStorage.getItem('selected-theme');
+        if(savedTheme === 'red') document.body.className = 'theme-red';
+        if(savedTheme === 'blue') document.body.className = 'theme-blue';
+    </script>
+</body>
+</html>

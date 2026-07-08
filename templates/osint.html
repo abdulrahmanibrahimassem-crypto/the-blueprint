@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BLUEPRINT - OSINT SCOUT</title>
+    <style>
+        :root { --bg: #0d0d0d; --panel: #1a1a1a; --card-bg: #050505; --neon: #00ff00; --glow: rgba(0,255,0,0.3); }
+        .theme-red { --neon: #ff0055; --glow: rgba(255,0,85,0.3); }
+        .theme-blue { --neon: #00d2ff; --glow: rgba(0,210,255,0.3); }
+        
+        body { font-family: 'Courier New', monospace; background-color: var(--bg); color: var(--neon); text-align: center; padding: 50px; }
+        .container { max-width: 650px; margin: 0 auto; background: var(--panel); padding: 30px; border: 2px solid var(--neon); border-radius: 10px; box-shadow: 0 0 20px var(--glow); position: relative; }
+        h1 { color: var(--neon); text-shadow: 0 0 10px var(--glow); }
+        input[type="text"] { margin: 20px 0; padding: 12px; background: #262626; border: 1px solid var(--neon); color: var(--neon); border-radius: 5px; width: 80%; font-family: inherit; }
+        button, .back-btn { background: var(--neon); color: #000; padding: 12px 25px; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; text-decoration: none; display: inline-block; margin: 10px; }
+        button:hover, .back-btn:hover { background: #fff; box-shadow: 0 0 15px var(--neon); }
+        .back-btn { background: #444; color: #fff; }
+        
+        /* شريط التحميل النيون التفاعلي */
+        .progress-container { width: 85%; background: #222; border: 1px solid var(--neon); height: 15px; margin: 20px auto; border-radius: 10px; display: none; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: var(--neon); transition: width 0.4s ease; box-shadow: 0 0 10px var(--neon); }
+        
+        .result { margin-top: 20px; background: var(--card-bg); padding: 20px; border-left: 5px solid var(--neon); text-align: left; border-radius: 5px; display: none; }
+        .plat-row { margin: 10px 0; font-size: 14px; }
+        a.plat-link { color: #fff; text-decoration: underline; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AG8030 - ASYNC USERNAME SCOUT</h1>
+        <p>[+] Live reconnaissance mapping engine across target endpoints.</p>
+        
+        <input type="text" id="usernameInput" placeholder="Enter target username..." required><br>
+        <button type="button" onclick="startLiveScan()">LAUNCH LIVE ASYNC RECON</button><br>
+        <a href="/" class="back-btn">BACK TO DASHBOARD</a>
+
+        <div class="progress-container" id="pContainer">
+            <div class="progress-bar" id="pBar"></div>
+        </div>
+
+        <div class="result" id="resultBox">
+            <h3>[=] LIVE INTEL HUNT LOGS:</h3>
+            <div id="logConsole"></div>
+        </div>
+    </div>
+
+    <script>
+        async function startLiveScan() {
+            const user = document.getElementById('usernameInput').value.trim();
+            if (!user) return alert('Please enter a username');
+
+            const pContainer = document.getElementById('pContainer');
+            const pBar = document.getElementById('pBar');
+            const resultBox = document.getElementById('resultBox');
+            const logConsole = document.getElementById('logConsole');
+
+            // تصفية وتجهيز اللوحة
+            logConsole.innerHTML = '';
+            pBar.style.width = '0%';
+            pContainer.style.display = 'block';
+            resultBox.style.display = 'block';
+
+            const platforms = ["GitHub", "Twitter", "Instagram"];
+            let completed = 0;
+
+            // الفحص لايف بالتوازي دون انتظار تحميل الصفحة
+            for (let i = 0; i < platforms.length; i++) {
+                const plat = platforms[i];
+                
+                fetch('/api/scout-single', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, platform: plat })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    completed++;
+                    // تحديث شريط التحميل تدريجياً
+                    const percent = Math.round((completed / platforms.length) * 100);
+                    pBar.style.width = percent + '%';
+
+                    // حقن النتيجة في الكونسول فوراً لايف
+                    const isFound = data.status.includes('FOUND');
+                    const color = isFound ? '#00ff00' : '#ff0055';
+                    let linkHtml = isFound ? `- <a class="plat-link" href="${data.url}" target="_blank">Open Target Profile</a>` : '';
+                    
+                    logConsole.innerHTML += `
+                        <div class="plat-row">
+                            <strong>[+] ${data.platform}:</strong> 
+                            <span style="color: ${color}; font-weight: bold;">${data.status}</span> ${linkHtml}
+                        </div>`;
+                });
+            }
+        }
+
+        const savedTheme = localStorage.getItem('selected-theme');
+        if(savedTheme === 'red') document.body.className = 'theme-red';
+        if(savedTheme === 'blue') document.body.className = 'theme-blue';
+    </script>
+</body>
+</html>

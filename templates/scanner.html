@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BLUEPRINT - PORT SCANNER</title>
+    <style>
+        :root { --bg: #0d0d0d; --panel: #1a1a1a; --card-bg: #050505; --neon: #00ff00; --glow: rgba(0,255,0,0.3); }
+        .theme-red { --neon: #ff0055; --glow: rgba(255,0,85,0.3); }
+        .theme-blue { --neon: #00d2ff; --glow: rgba(0,210,255,0.3); }
+        body { font-family: 'Courier New', monospace; background-color: var(--bg); color: var(--neon); text-align: center; padding: 50px; }
+        .container { max-width: 650px; margin: 0 auto; background: var(--panel); padding: 30px; border: 2px solid var(--neon); border-radius: 10px; box-shadow: 0 0 20px var(--glow); position: relative; }
+        h1 { color: var(--neon); text-shadow: 0 0 10px var(--glow); }
+        input[type="text"] { margin: 20px 0; padding: 12px; background: #262626; border: 1px solid var(--neon); color: var(--neon); border-radius: 5px; width: 80%; font-family: inherit; }
+        button, .back-btn { background: var(--neon); color: #000; padding: 12px 25px; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; text-decoration: none; display: inline-block; margin: 10px; }
+        button:hover, .back-btn:hover { background: #fff; box-shadow: 0 0 15px var(--neon); }
+        .back-btn { background: #444; color: #fff; }
+        
+        .progress-container { width: 85%; background: #222; border: 1px solid var(--neon); height: 15px; margin: 20px auto; border-radius: 10px; display: none; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: var(--neon); transition: width 0.2s ease; box-shadow: 0 0 10px var(--neon); }
+        .result { margin-top: 20px; background: var(--card-bg); padding: 20px; border-left: 5px solid var(--neon); text-align: left; border-radius: 5px; display: none; }
+        .port-row { margin: 8px 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AG8030 - ASYNC INFRASTRUCTURE SCANNER</h1>
+        <p>[+] Real-time multi-threaded security mapping of server endpoints.</p>
+        <input type="text" id="hostInput" placeholder="Enter target domain or IP (e.g. 127.0.0.1)" required><br>
+        <button type="button" onclick="startLivePortScan()">LAUNCH LIVE SCAN</button><br>
+        <a href="/" class="back-btn">BACK TO DASHBOARD</a>
+
+        <div class="progress-container" id="pContainer">
+            <div class="progress-bar" id="pBar"></div>
+        </div>
+
+        <div class="result" id="resultBox">
+            <h3>[=] NETWORK CORE INFRASTRUCTURE REPORT:</h3>
+            <div id="scanConsole"></div>
+        </div>
+    </div>
+    <script>
+        async function startLivePortScan() {
+            const target = document.getElementById('hostInput').value.trim();
+            if(!target) return alert('Enter a target host!');
+            
+            const pBar = document.getElementById('pBar');
+            document.getElementById('pContainer').style.display = 'block';
+            document.getElementById('resultBox').style.display = 'block';
+            const consoleBox = document.getElementById('scanConsole');
+            consoleBox.innerHTML = '';
+            pBar.style.width = '0%';
+
+            const commonPorts = [21, 22, 80, 443, 8080, 3306, 23];
+            let done = 0;
+
+            commonPorts.forEach(port => {
+                fetch('/api/scan-port', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ host: target, port: port })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    done++;
+                    pBar.style.width = Math.round((done / commonPorts.length) * 100) + '%';
+                    const isOpen = data.status.includes('OPEN');
+                    const color = isOpen ? '#00ff00' : '#ff0055';
+                    consoleBox.innerHTML += `<div class="port-row">[+] Port <strong>${data.port}</strong>: <span style="color: ${color}; font-weight:bold;">${data.status}</span></div>`;
+                });
+            });
+        }
+        const savedTheme = localStorage.getItem('selected-theme');
+        if(savedTheme === 'red') document.body.className = 'theme-red';
+        if(savedTheme === 'blue') document.body.className = 'theme-blue';
+    </script>
+</body>
+</html>

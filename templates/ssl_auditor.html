@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BLUEPRINT - SSL AUDITOR</title>
+    <style>
+        :root { --bg: #0d0d0d; --panel: #1a1a1a; --card-bg: #050505; --neon: #00ff00; --glow: rgba(0,255,0,0.3); }
+        .theme-red { --neon: #ff0055; --glow: rgba(255,0,85,0.3); }
+        .theme-blue { --neon: #00d2ff; --glow: rgba(0,210,255,0.3); }
+        body { font-family: 'Courier New', monospace; background-color: var(--bg); color: var(--neon); text-align: center; padding: 50px; }
+        .container { max-width: 650px; margin: 0 auto; background: var(--panel); padding: 30px; border: 2px solid var(--neon); border-radius: 10px; box-shadow: 0 0 20px var(--glow); position: relative; }
+        h1 { color: var(--neon); text-shadow: 0 0 10px var(--glow); }
+        input[type="text"] { margin: 20px 0; padding: 12px; background: #262626; border: 1px solid var(--neon); color: var(--neon); border-radius: 5px; width: 80%; font-family: inherit; }
+        button, .back-btn { background: var(--neon); color: #000; padding: 12px 25px; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; text-decoration: none; display: inline-block; margin: 10px; }
+        button:hover, .back-btn:hover { background: #fff; box-shadow: 0 0 15px var(--neon); }
+        .back-btn { background: #444; color: #fff; }
+        .result { margin-top: 20px; background: var(--card-bg); padding: 20px; border-left: 5px solid var(--neon); text-align: left; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AG8030 - SSL/TLS CERTIFICATE AUDITOR</h1>
+        <p>[+] Audit production target certificate validity chains and cryptographical cyphers.</p>
+        <form method="POST">
+            <input type="text" name="target_host" placeholder="e.g. google.com" required><br>
+            <button type="submit">AUDIT SECURE LAYER (PORT 443)</button><br>
+            <a href="/" class="back-btn">BACK TO DASHBOARD</a>
+        </form>
+        {% if result %}
+            <div class="result">
+                <h3>[=] TLS REPORT FOR: {{ result.host }}</h3>
+                <p><strong>[+] Certificate Chain Status:</strong> {{ result.status }}</p>
+                {% if 'Valid' in result.status %}
+                    <p><strong>[+] Certificate Authority (CA):</strong> <span style="color: #fff;">{{ result.issuer }}</span></p>
+                    <p><strong>[+] Expiration Timeline:</strong> <span style="color: #ff0055;">{{ result.expires }}</span></p>
+                {% else %}
+                    <p style="color: #ff0055;"><strong>[-] Audit Aborted:</strong> {{ result.error }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        const savedTheme = localStorage.getItem('selected-theme');
+        if(savedTheme === 'red') document.body.className = 'theme-red';
+        if(savedTheme === 'blue') document.body.className = 'theme-blue';
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BLUEPRINT - IP TRACKER</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root { --bg: #0d0d0d; --panel: #1a1a1a; --card-bg: #050505; --neon: #00ff00; --glow: rgba(0,255,0,0.3); --hue: 180deg; }
+        .theme-red { --neon: #ff0055; --glow: rgba(255,0,85,0.3); --hue: 290deg; }
+        .theme-blue { --neon: #00d2ff; --glow: rgba(0,210,255,0.3); --hue: 0deg; }
+        body { font-family: 'Courier New', monospace; background-color: var(--bg); color: var(--neon); text-align: center; padding: 50px; }
+        .container { max-width: 700px; margin: 0 auto; background: var(--panel); padding: 30px; border: 2px solid var(--neon); border-radius: 10px; box-shadow: 0 0 20px var(--glow); position: relative; }
+        h1 { color: var(--neon); text-shadow: 0 0 10px var(--glow); }
+        input[type="text"] { margin: 20px 0; padding: 12px; background: #262626; border: 1px solid var(--neon); color: var(--neon); border-radius: 5px; width: 80%; font-family: inherit; }
+        button, .back-btn { background: var(--neon); color: #000; padding: 12px 25px; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; text-decoration: none; display: inline-block; margin: 10px; }
+        button:hover, .back-btn:hover { background: #fff; box-shadow: 0 0 15px var(--neon); }
+        .back-btn { background: #444; color: #fff; }
+        .result { margin-top: 20px; background: var(--card-bg); padding: 20px; border-left: 5px solid var(--neon); text-align: left; border-radius: 5px; }
+        #map { height: 300px; width: 100%; border: 2px solid var(--neon); margin-top: 15px; border-radius: 5px; }
+        .leaflet-tile-container { filter: invert(100%) hue-rotate(var(--hue)) brightness(95%) contrast(90%); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AG8030 - IP GEOLOCATION TARGET</h1>
+        <p>[+] Track target IP vectors and network core layout parameters.</p>
+        <form method="POST">
+            <input type="text" name="ip_address" placeholder="Enter target IP (e.g. 8.8.8.8)" required><br>
+            <button type="submit">TRACE INTEL NODE</button><br>
+            <a href="/" class="back-btn">BACK TO DASHBOARD</a>
+        </form>
+        {% if result %}
+            <div class="result">
+                <h3>[=] GEOLOCATION REPORT:</h3>
+                {% if result.status == 'Found' %}
+                    <p><strong>[+] Target IP Node:</strong> {{ result.ip }}</p>
+                    <p><strong>[+] Location:</strong> {{ result.city }}, {{ result.country }}</p>
+                    <p><strong>[+] ISP Core:</strong> {{ result.isp }}</p>
+                    <div id="map"></div>
+                    <script>
+                        var map = L.map('map').setView([{{ result.lat }}, {{ result.lon }}], 12);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+                        L.marker([{{ result.lat }}, {{ result.lon }}]).addTo(map).bindPopup('<b>IP TARGET</b>').openPopup();
+                    </script>
+                {% else %}
+                    <p style="color: #ff0055;">[-] Track Failed: {{ result.message }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        const savedTheme = localStorage.getItem('selected-theme');
+        if(savedTheme === 'red') document.body.className = 'theme-red';
+        if(savedTheme === 'blue') document.body.className = 'theme-blue';
+    </script>
+</body>
+</html>
